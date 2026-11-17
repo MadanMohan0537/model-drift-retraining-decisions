@@ -15,3 +15,15 @@ jobs:
       - run: python -m pip install -e .
       - run: python -m unittest discover -s tests -v
       - run: python -m driftdocket.cli --output drift-report.json
+      - run: |
+          python - <<'PY'
+          import json
+          report = json.load(open('drift-report.json'))
+          evidence = report['decision_follow_through']
+          assert evidence['acceptance_passed']
+          assert evidence['tickets'] == 2
+          assert evidence['disposition_rate'] == 1.0
+          assert evidence['measured_results'] == 1
+          assert evidence['improved_results'] == 1
+          PY
+

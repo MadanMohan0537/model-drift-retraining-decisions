@@ -16,6 +16,17 @@ Fixed per-feature thresholds are replaced by an optional calibration bound to th
 
 The predeclared acceptance test uses 800 deterministic bootstrap draws and 200 independent stable windows. The held-out warning rate must not exceed 12% around the 10% target; the observed result is 19/200 (9.5%). A separate seeded shift must still warn. This bounds one frozen synthetic study, not all future false-alarm rates.
 
+## Decision follow-through
+
+Ticket creation begins an append-only lifecycle rather than completing the
+workflow. An owner must record exactly one accepted, deferred, or rejected
+disposition with a rationale. Only accepted tickets can receive a measured
+result, and that result requires at least 30 outcomes, before/after MAE,
+measurement time, and actor. The frozen experiment creates two tickets, assigns
+both a disposition, and records one accepted retrain improving MAE from 0.24 to
+0.09 over 120 outcomes. This is traceability evidence, not proof that retraining
+caused the improvement.
+
 ## Limitations
 
 - Synthetic results establish code behavior, not real-world model quality.
@@ -28,4 +39,8 @@ The predeclared acceptance test uses 800 deterministic bootstrap draws and 200 i
 - Cost uses configured hours and rates, not cloud billing.
 - There is no persistent scheduler, dashboard, authenticated GitHub write, or champion-challenger training job.
 - Outcome delay may be informative; equally mature cohorts can still differ systematically.
+- The append-only ledger is process-local memory; it provides testable semantics but no durable transaction, access control, signature, or tamper resistance.
+- Actor strings and measurement timestamps are caller-supplied and unauthenticated.
+- Before/after MAE can change because of seasonality, product changes, label shifts, or concurrent interventions; the recorded improvement is not a causal estimate.
+- A 30-outcome result floor is a transparent workflow threshold, not a power calculation or universal sufficiency rule.
 

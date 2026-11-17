@@ -22,7 +22,8 @@ Feature drift is cheap to detect and easy to overreact to. Labels often arrive l
 - **P1 delayed-label attribution:** incomplete cohorts cannot trigger a performance ticket
 - **P1 false-alarm budgeting:** deterministic moving-block bootstrap calibration over historical stable windows
 - Joint monthly PSI/KS alarm budget with reference binding and held-out verification
-- 28 focused tests and Python 3.11–3.13 CI
+- **Decision follow-through:** append-only accept/defer/reject dispositions plus denominator-backed post-retrain impact measurement
+- 36 focused tests and Python 3.11–3.13 CI
 
 No credentials, paid APIs, downloaded models, or network calls are required.
 
@@ -54,16 +55,26 @@ The fixture introduces large prediction error while only one-third of outcomes a
 
 The monitor calibrates against 60 synthetic stable historical windows using deterministic moving blocks, a 10% monthly family alarm budget, and separate PSI/KS tails. On 200 independently generated held-out stable windows, 19 trigger a warning—a 9.5% rate—while the seeded behavior shift remains detectable. The first row-resampling attempt produced a 62.5% held-out rate and was rejected; only the corrected historical-window design is shipped.
 
+## Decision follow-through experiment
+
+Two synthetic retraining tickets enter an append-only ledger. Both receive an
+owner disposition: one is accepted and one deferred, producing a 100%
+disposition rate. The accepted ticket records a post-retrain MAE change from
+0.24 to 0.09 over 120 outcomes. The ledger preserves the original ticket,
+owner rationale, outcome denominator, measurement time, and every event rather
+than treating issue creation as evidence of improvement.
+
 ## Architecture
 
 ```text
 monthly Batch -> PSI/KS findings -> maturity gate -> MAE policy -> Decision
                                                               -> ticket/report
+                                                              -> disposition -> measured result
 ```
 
 ## Evidence boundaries
 
-This is a portfolio-scale decision engine, not production monitoring. The dataset is deterministic and synthetic, probable causes are ranked correlations rather than causal proof, and ticket publication is deliberately represented as Markdown instead of mutating an external issue tracker. Bootstrap thresholds depend on representative stable history and are not formal guarantees under future nonstationarity. Production use needs durable storage, data contracts, authentication, real cost telemetry, and monitoring for outcome-dependent label delay. See [method and limitations](docs/METHOD.md), [feature backlog](docs/BACKLOG.md), and [rotation progress](docs/PROGRESS.md).
+This is a portfolio-scale decision engine, not production monitoring. The dataset is deterministic and synthetic, probable causes are ranked correlations rather than causal proof, and ticket publication is deliberately represented as Markdown instead of mutating an external issue tracker. The follow-through ledger is in memory and actor strings are not authenticated identities. Bootstrap thresholds depend on representative stable history and are not formal guarantees under future nonstationarity. Production use needs durable storage, data contracts, authentication, real cost telemetry, and monitoring for outcome-dependent label delay. See [method and limitations](docs/METHOD.md), [feature backlog](docs/BACKLOG.md), and [rotation progress](docs/PROGRESS.md).
 
 ## License
 

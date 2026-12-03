@@ -27,6 +27,20 @@ both a disposition, and records one accepted retrain improving MAE from 0.24 to
 0.09 over 120 outcomes. This is traceability evidence, not proof that retraining
 caused the improvement.
 
+## Sensor fault versus behavior shift
+
+Pipeline evidence is evaluated before retraining: contract breaches rank first,
+followed by freshness, missingness, and range violations. Thresholds are
+predeclared in policy. A pipeline finding changes the action to
+`REPAIR_DATA_PIPELINE`, but the decision keeps mature-label performance evidence
+and explicitly notes when model decay coexists.
+
+The frozen acceptance fixture contains 120 checked rows, 36-hour freshness,
+12% missing temperature values, 8% invalid promotion values, and a contract
+breach. It must recommend repair, not retraining. A control with the same model
+error and clean health signals must still open a retraining ticket. Both
+conditions were fixed before execution.
+
 ## Limitations
 
 - Synthetic results establish code behavior, not real-world model quality.
@@ -43,4 +57,6 @@ caused the improvement.
 - Actor strings and measurement timestamps are caller-supplied and unauthenticated.
 - Before/after MAE can change because of seasonality, product changes, label shifts, or concurrent interventions; the recorded improvement is not a causal estimate.
 - A 30-outcome result floor is a transparent workflow threshold, not a power calculation or universal sufficiency rule.
+- Pipeline-health evidence is caller-supplied, unauthenticated, and threshold-based; a passing health check does not prove data correctness.
+- Pipeline faults and real behavior shifts can coexist. Repair-first routing preserves the decay evidence but may delay a needed retrain.
 

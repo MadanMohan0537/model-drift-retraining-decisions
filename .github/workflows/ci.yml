@@ -25,5 +25,10 @@ jobs:
           assert evidence['disposition_rate'] == 1.0
           assert evidence['measured_results'] == 1
           assert evidence['improved_results'] == 1
+          triage = report['pipeline_triage']
+          assert triage['acceptance_passed']
+          assert triage['fault_action'] == 'REPAIR_DATA_PIPELINE'
+          assert triage['clean_action'] == 'OPEN_RETRAIN_TICKET'
+          assert triage['rows_checked'] == 120
           PY
 
